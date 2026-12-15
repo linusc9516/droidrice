@@ -95,6 +95,20 @@ adb shell sha256sum <installed-apk-path>
 
 Prefer an in-place `adb install -r` update. Avoid `adb shell am force-stop local.mocha.offset` while testing: on some launchers this clears the active live-wallpaper binding and reverts Home to the system image wallpaper. Reapply DroidRice through the system Live wallpapers picker if that happens.
 
+### Play Protect on browser/file-manager installs
+
+DroidRice declares a notification-listener service so the media card can read the active Android media session. Google Play Protect's enhanced fraud protection can therefore block installing the APK from a browser or file manager with:
+
+> App blocked to protect your device. This app can request access to sensitive data.
+
+There is no “Install anyway” button for this warning. Install with ADB instead, which is not subject to the browser-sideloading check:
+
+```sh
+adb install -r DroidRice-0.15.4.apk
+```
+
+Alternatively, temporarily turn off **Play Store → profile → Play Protect → gear → Scan apps with Play Protect**, install the APK, then turn scanning back on. The block is permission-based; re-signing the APK does not avoid it while the notification listener is declared.
+
 ## Permissions and privacy
 
 - `READ_CALENDAR` — reads selected Google calendars from Android's synced calendar store. DroidRice never writes to calendars.
