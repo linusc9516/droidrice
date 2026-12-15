@@ -1,0 +1,64 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="local.mocha.offset" android:versionCode="65" android:versionName="0.15.4">
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+    <uses-permission android:name="android.permission.MEDIA_ROUTING_CONTROL"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37"/>
+    <uses-feature android:name="android.software.live_wallpaper"/>
+    <queries>
+        <package android:name="com.spotify.music"/>
+        <package android:name="com.soundcloud.android"/>
+        <package android:name="org.oxycblt.auxio"/>
+        <package android:name="com.google.android.calendar"/>
+        <package android:name="md.obsidian"/>
+        <provider android:authorities="com.soundcloud.android.imageProvider"/>
+    </queries>
+    <application android:label="DroidRice" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:allowBackup="false">
+        <activity android:name=".LastSetup" android:exported="true" android:label="DroidRice"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".SpotifySetup" android:exported="false" android:label="DroidRice · Spotify"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".CalendarSetup" android:exported="false" android:label="DroidRice · Calendar"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".FocusSetup" android:exported="false" android:label="DroidRice · Focus"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".LastFmSetup" android:exported="false" android:label="DroidRice · Last.fm"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".GallerySetup" android:exported="false" android:label="DroidRice · Gallery"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".WallpaperSetup" android:exported="false" android:label="DroidRice · Wallpaper"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <service android:name=".NowPlaying" android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+            <meta-data android:name="android.service.notification.default_filter_types" android:value=""/>
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="1,2,4,8"/>
+        </service>
+        <service android:name=".OffsetService" android:exported="true"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService"/>
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper"/>
+        </service>
+    </application>
+</manifest>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="name">Mocha Pages</string>
+    <string name="details">Uses POCO Launcher scroll and selection events to tell KLWP whether to show the dashboard. Counts launcher window changes for diagnostics. Sends only HOME, APPS or WAIT to KLWP. No network access or gesture control.</string>
+</resources>

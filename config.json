@@ -1,0 +1,85 @@
+{
+  "canvas": {
+    "width": 720,
+    "height": 1600,
+    "pages": 1
+  },
+  "palette": {
+    "crust": "#FF11111B",
+    "base": "#FF1E1E2E",
+    "surface": "#FF313244",
+    "text": "#FFCDD6F4",
+    "subtext": "#FFA6ADC8",
+    "mauve": "#FFCBA6F7",
+    "lavender": "#FFB4BEFE",
+    "red": "#FFF38BA8",
+    "sapphire": "#FF74C7EC",
+    "peach": "#FFFAB387"
+  },
+  "layout": {
+    "width": 656,
+    "gap": 28,
+    "padding": 32,
+    "radius": 48,
+    "stroke": 2,
+    "mediaHeight": 440,
+    "calendarHeight": 448,
+    "todoHeight": 300,
+    "offsetY": 0,
+    "homeTopPercent": 7,
+    "homeBottomPercent": 21,
+    "galleryEdgePercent": 20,
+    "galleryResumePercent": 40,
+    "spectrumWidth": 176,
+    "spectrumTop": 28,
+    "spectrumHeight": 180,
+    "spectrumDots": 10,
+    "spectrumDotRadius": 5
+  },
+  "visualizer": {
+    "bars": 14,
+    "width": 14,
+    "height": 128,
+    "gap": 10,
+    "idleHeight": 6,
+    "candidateSpectrumBands": 64
+  },
+  "todo": {
+    "path": "TODO.md",
+    "visibleTasks": 3,
+    "allowWrites": false,
+    "defaultView": "focus",
+    "defaultCategory": "Main",
+    "categoryViews": true,
+    "showProgress": false,
+    "showOverdueCount": true,
+    "priorityFirst": true
+  },
+  "media": {
+    "players": [
+      "Spotify",
+      "SoundCloud",
+      "Auxio"
+    ],
+    "loveBackend": "Last.fm API",
+    "characterDirection": "Replaceable user-supplied art"
+  },
+  "priority": [
+    "klwp_device_setup",
+    "klwp_core_cards",
+    "klwp_integrations",
+    "klwp_polish",
+    "mtz_later"
+  ],
+  "calendar": {
+    "defaultView": "daily_agenda",
+    "weekStarts": "Monday",
+    "visibleEvents": 3,
+    "alternateView": "daily_timeline",
+    "dayIndicators": true,
+    "includeOngoing": true,
+    "timeFormat": "24h",
+    "source": "Android calendar provider",
+    "dedupeObsidian": true
+  }
+}

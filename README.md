@@ -1,0 +1,126 @@
+# DroidRice
+
+DroidRice is a native Android live wallpaper that places a compact dashboard on the leftmost Home page: media controls, a rolling calendar agenda, and a read-only Obsidian task card. It also draws a custom background behind the other Home pages, with an optional gallery-album slideshow when nothing is playing.
+
+Package: `local.mocha.offset`  
+App label: DroidRice  
+Minimum Android: 11 (API 30)  
+Built for stock launchers that expose Home-page scroll offsets; developed and tested on HyperOS 4 (Android 17).
+
+## Features
+
+- **Media card** — reads the active Android media session for Spotify, SoundCloud and Auxio. Shows artwork, title, artist, playback controls, seek bar, output label and an audio visualizer. The heart uses the Last.fm API and/or Spotify Liked Songs, depending on what is connected.
+- **Calendar card** — reads Google calendars from Android's synced `CalendarContract` provider, read-only and offline. Rolling 7-day strip starting today, all-day bar, up to three timed agenda rows, overflow count, ongoing-event progress and location.
+- **Focus card** — reads `TODO.md` from a user-selected Obsidian vault folder through Android's document picker, read-only. Cycles Main, Dates, Overdue and All views. Tapping the card opens `TODO.md` in Obsidian using the selected vault name.
+- **Gallery slideshow** — select one device gallery album for the idle media-card slideshow. Built-in scenes remain the fallback when no album is selected.
+- **App-pages wallpaper** — choose one image from the document picker for the non-widget Home pages. The Home dashboard page keeps its dark background. If no image is selected, the app uses its bundled default background or a dark fallback.
+- **Settings** — open DroidRice from the app drawer. All integration setup lives in the app.
+
+## Setup
+
+1. Install the APK and set DroidRice as the **Home screen** live wallpaper. Do not replace the lock-screen wallpaper.
+2. Grant notification access to DroidRice so the media card can read the active media session. On Android 13+, if the toggle is blocked by restricted settings, allow restricted settings for DroidRice in system app settings first.
+3. Grant calendar read access in DroidRice → Calendar, then tick the Google calendars to show.
+4. In DroidRice → Obsidian Focus, choose the folder containing `TODO.md`. The folder name is used as the Obsidian vault name when opening the note.
+5. In DroidRice → Gallery, choose a gallery album for the idle slideshow.
+6. In DroidRice → Wallpaper, optionally choose an image for the app pages.
+7. For the media heart, connect either:
+   - **Last.fm** — enter your own Last.fm API key and shared secret in DroidRice → Last.fm.
+   - **Spotify** — create a Spotify developer app that lists `http://127.0.0.1:5173/callback` as a redirect URI, then enter its client ID in DroidRice → Spotify. The app listens on `127.0.0.1` only while you log in. No client secret is used.
+8. Optional: grant `WRITE_SECURE_SETTINGS` over ADB if your launcher resets Home-page scrolling on reboot. DroidRice only restores the launcher's `pref_key_wallpaper_screen_scrolled_span` value after unlock:
+
+```sh
+adb shell pm grant local.mocha.offset android.permission.WRITE_SECURE_SETTINGS
+```
+
+## Build
+
+Requirements:
+
+- JDK 21
+- Android SDK platform 37 and build-tools 37
+- `jq`, `zip`, `unzip`
+- An Android signing keystore
+
+The build script uses `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) and `JAVA_HOME` when set. For local development it also falls back to `private/toolchain` and `private/signing`, both ignored by Git.
+
+```sh
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export JAVA_HOME="/path/to/jdk-21"
+sh automation/offset/build.sh
+```
+
+The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.4`).
+
+### Signing
+
+By default the script looks for `private/signing/pages.p12` and `private/signing/pass`, or you can point it at your own files:
+
+```sh
+export DROIDRICE_KEYSTORE=/path/to/keystore.p12
+export DROIDRICE_KEYSTORE_PASS_FILE=/path/to/pass
+```
+
+To create a local signing key:
+
+```sh
+mkdir -p private/signing
+openssl rand -hex 32 > private/signing/pass
+chmod 600 private/signing/pass
+keytool -genkeypair -keystore private/signing/pages.p12 -storepass:file private/signing/pass \
+  -alias pages -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=DroidRice"
+```
+
+`private/` is gitignored. Never commit your keystore or pass file.
+
+### Optional default wallpaper
+
+If `reference/app-pages.jpg` exists locally, the build bundles it as the default app-pages background. That file is gitignored and not required; without it the app falls back to the dark Catppuccin Crust background. Do not publish artwork you do not have rights to redistribute.
+
+## Install and update
+
+```sh
+adb install -r output/DroidRice-0.15.4.apk
+```
+
+Verify the installed version and checksum:
+
+```sh
+adb shell dumpsys package local.mocha.offset | grep -E "versionCode|versionName"
+adb shell pm path local.mocha.offset
+adb shell sha256sum <installed-apk-path>
+```
+
+Prefer an in-place `adb install -r` update. Avoid `adb shell am force-stop local.mocha.offset` while testing: on some launchers this clears the active live-wallpaper binding and reverts Home to the system image wallpaper. Reapply DroidRice through the system Live wallpapers picker if that happens.
+
+## Permissions and privacy
+
+- `READ_CALENDAR` — reads selected Google calendars from Android's synced calendar store. DroidRice never writes to calendars.
+- `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE` (API 32 and below) — lists gallery albums and reads images in the selected album.
+- Notification access (`NowPlaying`) — reads active media-session metadata and controls. Notification content is filtered out.
+- `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` — optional audio visualizer; no audio is recorded or stored.
+- `INTERNET` — Last.fm and Spotify API requests only. No telemetry or analytics.
+- `WRITE_SECURE_SETTINGS` — optional; used only to restore the launcher's Home-page scroll setting after unlock.
+- Calendar, Focus and wallpaper/gallery selections stay on-device. Chosen images are referenced through persisted Android URI permissions; the app does not copy them into its storage.
+- Last.fm and Spotify credentials are entered in the app and encrypted with AndroidKeyStore-backed AES-GCM preferences. No API keys, tokens, signing keys or personal data belong in this repository.
+- `android:allowBackup="false"` keeps app preferences out of Android cloud backup.
+
+## Limitations
+
+- The Home dashboard depends on launcher Home-page scroll offsets. Launchers that do not report offsets may keep the dashboard on the first page or fail to switch modes.
+- The visualizer only reacts to eligible local playback and requires microphone permission. It does not generate synthetic bars.
+- Calendar support is limited to synced Google accounts (`com.google`); local-only calendars are ignored.
+- Obsidian Focus reads only `TODO.md` in the selected folder. It does not write to the vault.
+- The app is a live wallpaper, not a KLWP preset or HyperOS theme. It does not modify lock-screen wallpapers, themes, icons or system UI.
+
+## Project layout
+
+- `automation/offset/` — native Android live wallpaper source, resources, manifest and build script.
+- `automation/companion/` — historical page-detection companion; not required by the current live wallpaper.
+- `config.json` — palette and geometry source used by the build.
+- `tests/` — synthetic fixtures and a small Last.fm API test.
+- `SPEC.md` — design notes and history.
+
+## License
+
+MIT — see `LICENSE`.

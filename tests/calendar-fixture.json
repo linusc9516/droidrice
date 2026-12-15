@@ -1,0 +1,22 @@
+{
+  "timezone": "Asia/Singapore",
+  "synthetic": true,
+  "events": [
+    {
+      "title": "Example lecture",
+      "start": "2027-01-11T09:00:00+08:00",
+      "end": "2027-01-11T11:00:00+08:00",
+      "location": "LT A"
+    },
+    {
+      "title": "Example tutorial",
+      "start": "2027-01-11T13:00:00+08:00",
+      "end": "2027-01-11T14:00:00+08:00"
+    },
+    {
+      "title": "Example concert",
+      "start": "2027-01-16T19:00:00+08:00",
+      "end": "2027-01-16T21:00:00+08:00"
+    }
+  ]
+}
