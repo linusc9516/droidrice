@@ -43,7 +43,7 @@ if [ -z "$android" ]; then
     exit 1
 fi
 
-out="$root/output/DroidRice-0.15.4.apk"
+out="$root/output/DroidRice-0.15.5.apk"
 work=$(mktemp -d "$root/output/offset.XXXXXX")
 jq -er '"package local.mocha.offset; final class Colors {" + (.palette | to_entries | map("static final int " + .key + " = 0x" + .value[1:] + ";") | join(" ")) + "}"' "$root/config.json" > "$work/Colors.java"
 mkdir "$work/assets"

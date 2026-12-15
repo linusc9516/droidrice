@@ -184,7 +184,7 @@ final class SpotifyAccount {
             http.setUseCaches(false);
             http.setRequestMethod("POST");
             http.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
-            http.setRequestProperty("User-Agent","DroidRice/0.15.4 (Android wallpaper)");
+            http.setRequestProperty("User-Agent","DroidRice/0.15.5 (Android wallpaper)");
             byte[] body = form.getBytes(UTF_8);
             http.setDoOutput(true);
             http.setFixedLengthStreamingMode(body.length);

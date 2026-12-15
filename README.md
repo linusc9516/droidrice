@@ -18,7 +18,7 @@ Built for stock launchers that expose Home-page scroll offsets; developed and te
 
 ## Setup
 
-1. Install the APK and set DroidRice as the **Home screen** live wallpaper. Do not replace the lock-screen wallpaper.
+1. Install the APK, open DroidRice from the app drawer, and use the **Get started** cards to set DroidRice as the **Home screen** live wallpaper and enable the requested access. Do not replace the lock-screen wallpaper.
 2. Grant notification access to DroidRice so the media card can read the active media session. On Android 13+, if the toggle is blocked by restricted settings, allow restricted settings for DroidRice in system app settings first.
 3. Grant calendar read access in DroidRice → Calendar, then tick the Google calendars to show.
 4. In DroidRice → Obsidian Focus, choose the folder containing `TODO.md`. The folder name is used as the Obsidian vault name when opening the note.
@@ -50,7 +50,7 @@ export JAVA_HOME="/path/to/jdk-21"
 sh automation/offset/build.sh
 ```
 
-The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.4`).
+The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.5`).
 
 ### Signing
 
@@ -82,7 +82,7 @@ If `reference/app-pages.jpg` exists locally, the build bundles it as the default
 Prebuilt signed APKs are published on the [Releases](https://github.com/linusc9516/droidrice/releases) page. Release APKs are built from the public source without `reference/app-pages.jpg`, so app pages use the dark Crust fallback unless you build locally with your own image.
 
 ```sh
-adb install -r output/DroidRice-0.15.4.apk
+adb install -r output/DroidRice-0.15.5.apk
 ```
 
 Verify the installed version and checksum:
@@ -104,7 +104,7 @@ DroidRice declares a notification-listener service so the media card can read th
 There is no “Install anyway” button for this warning. Install with ADB instead, which is not subject to the browser-sideloading check:
 
 ```sh
-adb install -r DroidRice-0.15.4.apk
+adb install -r DroidRice-0.15.5.apk
 ```
 
 Alternatively, temporarily turn off **Play Store → profile → Play Protect → gear → Scan apps with Play Protect**, install the APK, then turn scanning back on. The block is permission-based; re-signing the APK does not avoid it while the notification listener is declared.

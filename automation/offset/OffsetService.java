@@ -107,7 +107,7 @@ public final class OffsetService extends WallpaperService {
         }
 
         private boolean home() {
-            return x == 0 && ("enabled".equals(scrollStatus) || "restored".equals(scrollStatus));
+            return x == 0;
         }
 
         private boolean canShowSpectrum() {
@@ -273,9 +273,13 @@ public final class OffsetService extends WallpaperService {
 
         private void restoreScrolling() {
             handler.removeCallbacks(scrollRetry);
-            if (checked || isPreview() || Build.VERSION.SDK_INT < 34
+            if (checked || isPreview()) return;
+            if (Build.VERSION.SDK_INT < 34
                     || getWallpaperFlags() != WallpaperManager.FLAG_SYSTEM
-                    || !getSystemService(UserManager.class).isUserUnlocked()) return;
+                    || !getSystemService(UserManager.class).isUserUnlocked()) {
+                scrollStatus = "enabled";
+                return;
+            }
             if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
                     != PackageManager.PERMISSION_GRANTED) {
                 scrollStatus = "needs-grant";
@@ -300,7 +304,7 @@ public final class OffsetService extends WallpaperService {
         private String mode() {
             if (isPreview()) return "PREVIEW";
             if (!(x >= 0 && x <= 1)) return "WAIT";
-            return home() ? "HOME" : x == 0 ? "WAIT" : "APPS";
+            return home() ? "HOME" : "APPS";
         }
 
         private void render() {
