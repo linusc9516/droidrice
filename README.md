@@ -79,6 +79,8 @@ If `reference/app-pages.jpg` exists locally, the build bundles it as the default
 
 ## Install and update
 
+Prebuilt signed APKs are published on the [Releases](https://github.com/linusc9516/droidrice/releases) page. Release APKs are built from the public source without `reference/app-pages.jpg`, so app pages use the dark Crust fallback unless you build locally with your own image.
+
 ```sh
 adb install -r output/DroidRice-0.15.4.apk
 ```
@@ -107,6 +109,7 @@ Prefer an in-place `adb install -r` update. Avoid `adb shell am force-stop local
 
 ## Limitations
 
+- Live-tested only on a POCO X8 Pro Max running HyperOS 4 (Android 17). Other devices, Android versions and launchers are untested.
 - The Home dashboard depends on launcher Home-page scroll offsets. Launchers that do not report offsets may keep the dashboard on the first page or fail to switch modes.
 - The visualizer only reacts to eligible local playback and requires microphone permission. It does not generate synthetic bars.
 - Calendar support is limited to synced Google accounts (`com.google`); local-only calendars are ignored.
