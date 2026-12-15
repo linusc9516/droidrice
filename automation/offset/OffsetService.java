@@ -2,6 +2,7 @@ package local.mocha.offset;
 
 import android.Manifest;
 import android.app.KeyguardManager;
+import android.app.WallpaperColors;
 import android.app.WallpaperManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -10,6 +11,7 @@ import android.widget.Toast;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Canvas;
@@ -88,6 +90,11 @@ public final class OffsetService extends WallpaperService {
             } catch (IOException missing) {
                 defaultWallpaper = null;
             }
+        }
+
+        @Override public WallpaperColors onComputeColors() {
+            return new WallpaperColors(Color.valueOf(Colors.crust), Color.valueOf(Colors.base),
+                    Color.valueOf(Colors.mauve));
         }
 
         @Override public void onDestroy() {
@@ -218,6 +225,7 @@ public final class OffsetService extends WallpaperService {
             surfaceWidth = w;
             surfaceHeight = h;
             ready = true;
+            notifyColorsChanged();
             render();
         }
 
@@ -263,6 +271,7 @@ public final class OffsetService extends WallpaperService {
                 return;
             }
             restoreScrolling();
+            notifyColorsChanged();
             render();
         }
 
@@ -392,6 +401,9 @@ public final class OffsetService extends WallpaperService {
             out.println(prefix + "MochaFocus " + focus.summary());
             out.println(prefix + "MochaGallery " + galleryImages.summary());
             out.println(prefix + "MochaWallpaper " + wallpaperImages.summary());
+            out.println(prefix + "MochaColors "
+                    + WallpaperManager.getInstance(OffsetService.this)
+                            .getWallpaperColors(WallpaperManager.FLAG_SYSTEM));
             out.println(prefix + "MochaOffset mode=" + mode() + " x=" + x + " step=" + step
                     + " count=" + count + " zero=" + zero + " positive=" + positive
                     + " scroll=" + scrollStatus + " bitmap=" + (defaultWallpaper != null)

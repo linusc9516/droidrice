@@ -49,7 +49,7 @@ final class SpotifyLibrary {
             http.setUseCaches(false);
             http.setRequestMethod(method);
             http.setRequestProperty("Authorization","Bearer " + account.token(context));
-            http.setRequestProperty("User-Agent","DroidRice/0.15.6 (Android wallpaper)");
+            http.setRequestProperty("User-Agent","DroidRice/0.15.7 (Android wallpaper)");
             if (method.equals("PUT")) {
                 // Parameters travel in the query string; send an explicit empty body.
                 http.setDoOutput(true);

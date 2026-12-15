@@ -1,1 +1,3 @@
-<wallpaper xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="local.mocha.offset.LastSetup"/>
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="local.mocha.offset.LastSetup"
+    android:thumbnail="@drawable/wallpaper_thumbnail"/>
