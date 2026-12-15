@@ -83,6 +83,7 @@ final class CalendarFeed {
     private final ContentObserver observer;
     private final SharedPreferences prefs;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener;
+    private boolean observing;
     private Set<Long> selectedCache;
     private String dayKey;
     private Set<Long> dayKeyIds;
@@ -118,15 +119,35 @@ final class CalendarFeed {
         };
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.registerOnSharedPreferenceChangeListener(prefListener);
-        context.getContentResolver().registerContentObserver(CalendarContract.CONTENT_URI, true, observer);
+        if (hasPermission(context)) registerObserver();
     }
 
     void close() {
         closed = true;
         generation++;
         prefs.unregisterOnSharedPreferenceChangeListener(prefListener);
-        context.getContentResolver().unregisterContentObserver(observer);
+        unregisterObserver();
         worker.shutdownNow();
+    }
+
+    private void registerObserver() {
+        if (observing || closed) return;
+        try {
+            context.getContentResolver().registerContentObserver(
+                    CalendarContract.CONTENT_URI, true, observer);
+            observing = true;
+        } catch (SecurityException denied) {
+            observing = false;
+        }
+    }
+
+    private void unregisterObserver() {
+        if (!observing) return;
+        try {
+            context.getContentResolver().unregisterContentObserver(observer);
+        } catch (RuntimeException ignored) {
+        }
+        observing = false;
     }
 
     Snapshot snapshot() {
@@ -199,10 +220,12 @@ final class CalendarFeed {
     void ensure(LocalDate today) {
         if (closed) return;
         if (!hasPermission(context)) {
+            unregisterObserver();
             cancelQuery();
             snapshot = new Snapshot("permission", Collections.emptyList());
             return;
         }
+        registerObserver();
         Set<Long> ids = selectedIds();
         if (ids.isEmpty()) {
             cancelQuery();

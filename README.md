@@ -5,7 +5,14 @@ DroidRice is a native Android live wallpaper that places a compact dashboard on 
 Package: `local.mocha.offset`  
 App label: DroidRice  
 Minimum Android: 11 (API 30)  
-Built for stock launchers that expose Home-page scroll offsets; developed and tested on HyperOS 4 (Android 17).
+Built for stock launchers that expose Home-page scroll offsets; tested on HyperOS 4 (Android 17) and HyperOS 3 (Android 15).
+
+## Requirements
+
+- Android 11 or newer with live-wallpaper support.
+- A stock launcher that reports Home-page scroll offsets. Tested on a POCO X8 Pro Max (HyperOS 4 / Android 17) and a POCO F5 (HyperOS 3 / Android 15).
+- No root, no launcher replacement, and no Kustom/KLWP/KWGT installation is required.
+- Optional integrations: notification access for media metadata, calendar permission for Google calendars, Obsidian for opening `TODO.md`, and Spotify/Last.fm credentials for the heart actions.
 
 ## Features
 
@@ -50,7 +57,7 @@ export JAVA_HOME="/path/to/jdk-21"
 sh automation/offset/build.sh
 ```
 
-The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.5`).
+The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.6`).
 
 ### Signing
 
@@ -82,7 +89,7 @@ If `reference/app-pages.jpg` exists locally, the build bundles it as the default
 Prebuilt signed APKs are published on the [Releases](https://github.com/linusc9516/droidrice/releases) page. Release APKs are built from the public source without `reference/app-pages.jpg`, so app pages use the dark Crust fallback unless you build locally with your own image.
 
 ```sh
-adb install -r output/DroidRice-0.15.5.apk
+adb install -r output/DroidRice-0.15.6.apk
 ```
 
 Verify the installed version and checksum:
@@ -104,7 +111,7 @@ DroidRice declares a notification-listener service so the media card can read th
 There is no “Install anyway” button for this warning. Install with ADB instead, which is not subject to the browser-sideloading check:
 
 ```sh
-adb install -r DroidRice-0.15.5.apk
+adb install -r DroidRice-0.15.6.apk
 ```
 
 Alternatively, temporarily turn off **Play Store → profile → Play Protect → gear → Scan apps with Play Protect**, install the APK, then turn scanning back on. The block is permission-based; re-signing the APK does not avoid it while the notification listener is declared.
@@ -121,9 +128,15 @@ Alternatively, temporarily turn off **Play Store → profile → Play Protect �
 - Last.fm and Spotify credentials are entered in the app and encrypted with AndroidKeyStore-backed AES-GCM preferences. No API keys, tokens, signing keys or personal data belong in this repository.
 - `android:allowBackup="false"` keeps app preferences out of Android cloud backup.
 
+## Updates
+
+- **0.15.6** — Fixed the Android 15 / HyperOS 3 live-wallpaper preview crash on fresh installs without calendar permission. Preview and `Set wallpaper` now work on the POCO F5.
+- **0.15.5** — Added the Setup onboarding cards (live wallpaper, notification access, calendar, microphone, optional ADB command) and made the Home dashboard render on fresh installs without the optional ADB grant.
+- **0.15.4** — First public release with media controls, calendar agenda, Obsidian Focus, gallery slideshow, app-pages wallpaper and performance cleanup.
+
 ## Limitations
 
-- Live-tested only on a POCO X8 Pro Max running HyperOS 4 (Android 17). Other devices, Android versions and launchers are untested.
+- Live-tested on a POCO X8 Pro Max (HyperOS 4 / Android 17) and a POCO F5 (HyperOS 3 / Android 15). Other devices, Android versions and launchers are untested.
 - The Home dashboard depends on launcher Home-page scroll offsets. Launchers that do not report offsets may keep the dashboard on the first page or fail to switch modes.
 - The visualizer only reacts to eligible local playback and requires microphone permission. It does not generate synthetic bars.
 - Calendar support is limited to synced Google accounts (`com.google`); local-only calendars are ignored.
