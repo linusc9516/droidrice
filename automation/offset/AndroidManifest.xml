@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="local.mocha.offset" android:versionCode="68" android:versionName="0.15.7">
+    package="local.mocha.offset" android:versionCode="69" android:versionName="0.15.8">
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <uses-permission android:name="android.permission.MEDIA_ROUTING_CONTROL"/>
     <uses-permission android:name="android.permission.INTERNET"/>

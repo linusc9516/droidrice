@@ -57,7 +57,7 @@ export JAVA_HOME="/path/to/jdk-21"
 sh automation/offset/build.sh
 ```
 
-The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.7`).
+The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.8`).
 
 ### Signing
 
@@ -89,7 +89,7 @@ If `reference/app-pages.jpg` exists locally, the build bundles it as the default
 Prebuilt signed APKs are published on the [Releases](https://github.com/linusc9516/droidrice/releases) page. Release APKs are built from the public source without `reference/app-pages.jpg`, so app pages use the dark Crust fallback unless you build locally with your own image.
 
 ```sh
-adb install -r output/DroidRice-0.15.7.apk
+adb install -r output/DroidRice-0.15.8.apk
 ```
 
 Verify the installed version and checksum:
@@ -111,7 +111,7 @@ DroidRice declares a notification-listener service so the media card can read th
 There is no “Install anyway” button for this warning. Install with ADB instead, which is not subject to the browser-sideloading check:
 
 ```sh
-adb install -r DroidRice-0.15.7.apk
+adb install -r DroidRice-0.15.8.apk
 ```
 
 Alternatively, temporarily turn off **Play Store → profile → Play Protect → gear → Scan apps with Play Protect**, install the APK, then turn scanning back on. The block is permission-based; re-signing the APK does not avoid it while the notification listener is declared.
@@ -130,6 +130,7 @@ Alternatively, temporarily turn off **Play Store → profile → Play Protect �
 
 ## Updates
 
+- **0.15.8** — Status bar band in Catppuccin Mocha mauve behind the Home dashboard's status bar, readable with the dark icons HyperOS shows on a dark wallpaper. App-opening taps (player, calendar, Obsidian) now need a double tap so taps on the Recents screen cannot launch apps.
 - **0.15.7** — Fixed dark status bar icons on dark wallpapers by reporting dark `WallpaperColors` from the live wallpaper, with a dark thumbnail. If the launcher has cached the old icon colour, restart the launcher or reboot once after updating.
 - **0.15.6** — Fixed the Android 15 / HyperOS 3 live-wallpaper preview crash on fresh installs without calendar permission. Preview and `Set wallpaper` now work on the POCO F5.
 - **0.15.5** — Added the Setup onboarding cards (live wallpaper, notification access, calendar, microphone, optional ADB command) and made the Home dashboard render on fresh installs without the optional ADB grant.

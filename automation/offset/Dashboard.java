@@ -35,6 +35,8 @@ final class Dashboard {
     private static final int CAL_ROWS_TOP = 202;
     private static final int CAL_FOOTER_Y = 436;
     private final TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint bandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private android.graphics.LinearGradient bandGradient;
     private final RectF[] cards = {new RectF(), new RectF(), new RectF()};
     private final int[] taps = new int[3];
     private final RectF artBounds = new RectF();
@@ -138,6 +140,9 @@ final class Dashboard {
         cards[0].set(0, 0, width, mediaHeight);
         cards[1].set(0, mediaHeight + gap, width, total - todoHeight - gap);
         cards[2].set(0, total - todoHeight, width, total);
+        bandGradient = new android.graphics.LinearGradient(0, 0, 0, Math.max(1f, top),
+                new int[]{mauve, mauve, crust}, new float[]{0f, 0.6f, 1f},
+                android.graphics.Shader.TileMode.CLAMP);
     }
 
     int hit(float x, float y) {
@@ -964,6 +969,14 @@ final class Dashboard {
     }
 
     void draw(Canvas c, String output, WallpaperFft fft) {
+        if (bandGradient != null && top > 0) {
+            bandPaint.setShader(bandGradient);
+            float w = c.getWidth();
+            c.drawRect(0, 0, w, top, bandPaint);
+            star(c, w * 0.20f, top * 0.84f, 6f, 0x99FFFFFF);
+            star(c, w * 0.52f, top * 0.90f, 4f, 0x66FFFFFF);
+            star(c, w * 0.81f, top * 0.85f, 5f, 0x99FFFFFF);
+        }
         c.save();
         c.translate(left,top);
         c.scale(scale,scale);

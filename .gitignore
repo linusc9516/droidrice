@@ -28,6 +28,7 @@ decisions.md
 MTZ_LATER.md
 LIVE_TEST.md
 TEST_PLAN.md
+TODO.md
 
 # Exclude build files from being read by Codex
 .gradle/

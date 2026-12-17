@@ -20,6 +20,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.os.UserManager;
 import android.provider.Settings;
 import android.service.wallpaper.WallpaperService;
@@ -52,6 +53,7 @@ public final class OffsetService extends WallpaperService {
         };
         private final Runnable retry = this::render;
         private final Runnable scrollRetry = this::retryScrolling;
+        private final Runnable colorsNotify = this::notifyColors;
         private final Heart heart = new Heart(OffsetService.this,tick);
         private final CalendarFeed calendar = new CalendarFeed(OffsetService.this,handler,tick);
         private final FocusFeed focus = new FocusFeed(OffsetService.this,handler,tick);
@@ -68,6 +70,8 @@ public final class OffsetService extends WallpaperService {
         private int surfaceWidth, surfaceHeight, cropWidth, cropHeight;
         private float downX, downY;
         private int candidate = -1;
+        private int pendingOpen = -1;
+        private long pendingOpenAt;
         private int slop, downs, appDowns;
         private boolean wasHome;
         private float x = Float.NaN;
@@ -78,6 +82,7 @@ public final class OffsetService extends WallpaperService {
         private boolean ready;
         private String scrollStatus = "pending";
         private boolean checked;
+        private int colorStep;
 
         @Override public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
@@ -93,8 +98,23 @@ public final class OffsetService extends WallpaperService {
         }
 
         @Override public WallpaperColors onComputeColors() {
-            return new WallpaperColors(Color.valueOf(Colors.crust), Color.valueOf(Colors.base),
+            return new WallpaperColors(Color.valueOf(Colors.mauve), Color.valueOf(Colors.mauve),
                     Color.valueOf(Colors.mauve));
+        }
+
+        // Repeat the colour publish after attach; the launcher's colour listener can register late.
+        private static final long[] COLOR_RETRY_MS = {1500, 2500, 5000, 8000};
+
+        private void scheduleColors() {
+            handler.removeCallbacks(colorsNotify);
+            colorStep = 0;
+            handler.postDelayed(colorsNotify, COLOR_RETRY_MS[0]);
+        }
+
+        private void notifyColors() {
+            notifyColorsChanged();
+            if (++colorStep < COLOR_RETRY_MS.length)
+                handler.postDelayed(colorsNotify, COLOR_RETRY_MS[colorStep]);
         }
 
         @Override public void onDestroy() {
@@ -110,6 +130,7 @@ public final class OffsetService extends WallpaperService {
             handler.removeCallbacks(tick);
             handler.removeCallbacks(retry);
             handler.removeCallbacks(scrollRetry);
+            handler.removeCallbacks(colorsNotify);
             super.onDestroy();
         }
 
@@ -153,13 +174,15 @@ public final class OffsetService extends WallpaperService {
                     } else if (candidate == Dashboard.CAL_TODAY) {
                         dashboard.selectToday();
                     } else if (candidate == Dashboard.CAL_OPEN) {
-                        openCalendar();
+                        if (doubleTap(candidate)) openCalendar();
                     } else if (candidate == Dashboard.FOCUS_VIEW) {
                         dashboard.cycleFocusView();
                     } else if (candidate == Dashboard.FOCUS_OPEN) {
-                        openFocusNote();
+                        if (doubleTap(candidate)) openFocusNote();
                     } else if (candidate == Dashboard.HEART) heart.tap();
-                    else if (candidate == Dashboard.OPEN_PLAYER) openPlayer();
+                    else if (candidate == Dashboard.OPEN_PLAYER) {
+                        if (doubleTap(candidate)) openPlayer();
+                    }
                     else dashboard.tap(candidate, e.getX());
                     render();
                 }
@@ -167,6 +190,16 @@ public final class OffsetService extends WallpaperService {
             }
         }
 
+
+        private static final long OPEN_DOUBLE_TAP_MS = 400;
+
+        private boolean doubleTap(int target) {
+            long now = SystemClock.uptimeMillis();
+            boolean second = pendingOpen == target && now - pendingOpenAt <= OPEN_DOUBLE_TAP_MS;
+            pendingOpen = second ? -1 : target;
+            pendingOpenAt = now;
+            return second;
+        }
 
         private void openPlayer() {
             MediaController player = dashboard.pressedPlayer();
@@ -214,7 +247,10 @@ public final class OffsetService extends WallpaperService {
             count++;
             if (x == 0) zero++;
             if (x > 0) positive++;
-            if (!home()) candidate = -1;
+            if (!home()) {
+                candidate = -1;
+                pendingOpen = -1;
+            }
             if (home() != wasHome) render();
             else fft.update();
         }
@@ -225,7 +261,7 @@ public final class OffsetService extends WallpaperService {
             surfaceWidth = w;
             surfaceHeight = h;
             ready = true;
-            notifyColorsChanged();
+            scheduleColors();
             render();
         }
 
@@ -263,6 +299,7 @@ public final class OffsetService extends WallpaperService {
 
         @Override public void onVisibilityChanged(boolean visible) {
             candidate = -1;
+            pendingOpen = -1;
             if (!visible) {
                 handler.removeCallbacks(tick);
                 handler.removeCallbacks(retry);
@@ -271,7 +308,7 @@ public final class OffsetService extends WallpaperService {
                 return;
             }
             restoreScrolling();
-            notifyColorsChanged();
+            scheduleColors();
             render();
         }
 

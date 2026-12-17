@@ -38,7 +38,7 @@ final class LastFm {
             http.setReadTimeout(10000);
             http.setInstanceFollowRedirects(false);
             http.setUseCaches(false);
-            http.setRequestProperty("User-Agent", "DroidRice/0.15.7 (Android wallpaper)");
+            http.setRequestProperty("User-Agent", "DroidRice/0.15.8 (Android wallpaper)");
             if (write) {
                 byte[] body = form.getBytes(UTF_8);
                 http.setRequestMethod("POST");
