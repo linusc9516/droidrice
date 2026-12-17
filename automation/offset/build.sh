@@ -43,7 +43,7 @@ if [ -z "$android" ]; then
     exit 1
 fi
 
-out="$root/output/DroidRice-0.15.8.apk"
+out="$root/output/DroidRice-0.15.9.apk"
 work=$(mktemp -d "$root/output/offset.XXXXXX")
 jq -er '"package local.mocha.offset; final class Colors {" + (.palette | to_entries | map("static final int " + .key + " = 0x" + .value[1:] + ";") | join(" ")) + "}"' "$root/config.json" > "$work/Colors.java"
 mkdir "$work/assets"
@@ -51,10 +51,10 @@ if [ -f "$root/reference/app-pages.jpg" ]; then
     cp "$root/reference/app-pages.jpg" "$work/assets/app-pages.jpg"
 fi
 jq -er '"package local.mocha.offset; final class Layout {" + (.layout + {canvasWidth:.canvas.width} | to_entries | map("static final int " + .key + " = " + (.value|tostring) + ";") | join(" ")) + "}"' "$root/config.json" > "$work/Layout.java"
-javac --release 17 -Xlint:all -Werror -cp "$android" -d "$work" "$work/Colors.java" "$work/Layout.java" SetupUi.java Gallery.java GalleryFeed.java GallerySetup.java WallpaperFeed.java WallpaperSetup.java LastFm.java LastFmSetup.java LastAccount.java LastSetup.java SpotifyAccount.java SpotifyLibrary.java SpotifySetup.java Heart.java CalendarFeed.java CalendarSetup.java FocusParser.java FocusFeed.java FocusSetup.java NowPlaying.java Dashboard.java WallpaperFft.java OffsetService.java
-d8 --min-api 30 --lib "$android" --output "$work" "$work"/local/mocha/offset/*.class
 aapt2 compile --dir res -o "$work/resources.zip"
-aapt2 link -A "$work/assets" -I "$android" --manifest AndroidManifest.xml -o "$work/app.apk" "$work/resources.zip"
+aapt2 link -A "$work/assets" -I "$android" --manifest AndroidManifest.xml --java "$work/gen" -o "$work/app.apk" "$work/resources.zip"
+javac --release 17 -Xlint:all -Werror -cp "$android" -d "$work" "$work/Colors.java" "$work/Layout.java" "$work/gen/local/mocha/offset/R.java" SetupUi.java Gallery.java GalleryFeed.java GallerySetup.java WallpaperFeed.java WallpaperSetup.java LastFm.java LastFmSetup.java LastAccount.java LastSetup.java SpotifyAccount.java SpotifyLibrary.java SpotifySetup.java Heart.java CalendarFeed.java CalendarSetup.java FocusParser.java FocusFeed.java FocusSetup.java NowPlaying.java Dashboard.java WallpaperFft.java OffsetService.java MailTokens.java MailFeed.java InboxWidget.java WeatherFeed.java WeatherWidget.java MailSetup.java WeatherSetup.java WidgetJobs.java
+d8 --min-api 30 --lib "$android" --output "$work" "$work"/local/mocha/offset/*.class
 (cd "$work" && zip -q app.apk classes.dex && zipalign 4 app.apk aligned.apk)
 keys="${DROIDRICE_SIGNING_DIR:-$root/private/signing}"
 keystore="${DROIDRICE_KEYSTORE:-$keys/pages.p12}"

@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="local.mocha.offset" android:versionCode="69" android:versionName="0.15.8">
+    package="local.mocha.offset" android:versionCode="70" android:versionName="0.15.9">
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <uses-permission android:name="android.permission.MEDIA_ROUTING_CONTROL"/>
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37"/>
     <uses-feature android:name="android.software.live_wallpaper"/>
     <queries>
@@ -19,6 +22,9 @@
         <package android:name="org.oxycblt.auxio"/>
         <package android:name="com.google.android.calendar"/>
         <package android:name="md.obsidian"/>
+        <package android:name="com.google.android.gm"/>
+        <package android:name="com.microsoft.office.outlook"/>
+        <package android:name="com.weather.Weather"/>
         <provider android:authorities="com.soundcloud.android.imageProvider"/>
     </queries>
     <application android:label="DroidRice" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:allowBackup="false">
@@ -48,6 +54,26 @@
         <activity android:name=".WallpaperSetup" android:exported="false" android:label="DroidRice · Wallpaper"
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".MailSetup" android:exported="false" android:label="DroidRice · Mail"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".WeatherSetup" android:exported="false" android:label="DroidRice · Weather"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <receiver android:name=".InboxWidget" android:exported="true" android:label="@string/inbox_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/inbox_widget" />
+        </receiver>
+        <receiver android:name=".WeatherWidget" android:exported="true" android:label="@string/weather_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_widget" />
+        </receiver>
+        <service android:name=".WidgetJobs" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".NowPlaying" android:exported="false"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>

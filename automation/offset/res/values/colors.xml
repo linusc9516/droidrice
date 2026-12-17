@@ -1,3 +1,11 @@
 <resources>
     <color name="ic_launcher_background">#11111B</color>
+    <color name="widget_base">#1E1E2E</color>
+    <color name="widget_surface">#313244</color>
+    <color name="widget_text">#CDD6F4</color>
+    <color name="widget_subtext">#A6ADC8</color>
+    <color name="widget_mauve">#CBA6F7</color>
+    <color name="widget_lavender">#B4BEFE</color>
+    <color name="widget_sapphire">#74C7EC</color>
+    <color name="widget_peach">#FAB387</color>
 </resources>

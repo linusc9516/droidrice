@@ -104,6 +104,26 @@ public final class LastSetup extends Activity {
                 secureSettings ? null : "Copy ADB command", false,
                 secureSettings ? null : this::copySecureSettingsCommand);
 
+        SetupUi.section(box, "Widgets");
+        boolean gmail = MailTokens.get(this, MailTokens.GOOGLE) != null;
+        boolean outlook = MailTokens.get(this, MailTokens.MICROSOFT) != null;
+        String mailStatus;
+        if (gmail && outlook) mailStatus = "Gmail and Outlook connected";
+        else if (gmail) mailStatus = "Gmail connected, Outlook not connected";
+        else if (outlook) mailStatus = "Outlook connected, Gmail not connected";
+        else mailStatus = "Not connected";
+        addCard(box, "Inbox widget", mailStatus,
+                gmail || outlook ? Colors.sapphire : Colors.subtext,
+                "Recent Gmail, forwarded linus@ mail and high-importance Outlook mail.",
+                "Manage mail", MailSetup.class);
+        boolean weatherAllowed = WeatherFeed.hasPermission(this);
+        addCard(box, "Weather widget",
+                weatherAllowed ? "Location allowed" : "Location permission needed",
+                weatherAllowed ? Colors.sapphire : Colors.subtext,
+                "Current conditions from Open-Meteo using the device location.",
+                "Manage weather", WeatherSetup.class);
+        SetupUi.body(box, "Add widgets from the launcher: long-press Home, open Widgets and pick DroidRice.");
+
         SetupUi.section(box, "Music");
         LastAccount lastFm = LastAccount.get(this);
         addCard(box, "Last.fm hearts",

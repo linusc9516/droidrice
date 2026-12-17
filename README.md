@@ -1,6 +1,6 @@
 # DroidRice
 
-DroidRice is a native Android live wallpaper that places a compact dashboard on the leftmost Home page: media controls, a rolling calendar agenda, and a read-only Obsidian task card. It also draws a custom background behind the other Home pages, with an optional gallery-album slideshow when nothing is playing.
+DroidRice is a native Android live wallpaper that places a compact dashboard on the leftmost Home page: media controls, a rolling calendar agenda, and a read-only Obsidian task card. It also draws a custom background behind the other Home pages, with an optional gallery-album slideshow when nothing is playing. Two optional home-screen widgets add a mixed inbox and current weather.
 
 Package: `local.mocha.offset`  
 App label: DroidRice  
@@ -21,6 +21,8 @@ Built for stock launchers that expose Home-page scroll offsets; tested on HyperO
 - **Focus card** — reads `TODO.md` from a user-selected Obsidian vault folder through Android's document picker, read-only. Cycles Main, Dates, Overdue and All views. Tapping the card opens `TODO.md` in Obsidian using the selected vault name.
 - **Gallery slideshow** — select one device gallery album for the idle media-card slideshow. Built-in scenes remain the fallback when no album is selected.
 - **App-pages wallpaper** — choose one image from the document picker for the non-widget Home pages. The Home dashboard page keeps its dark background. If no image is selected, the app uses its bundled default background or a dark fallback.
+- **Inbox widget** (4×3) — five recent Gmail mails (Promotions, Social and Forums excluded) with forwarded mail tagged separately, and high-importance Outlook mail, toggled from the top-right label. Each mail shows sender, time and subject on two lines. Tapping a row opens Gmail or Outlook.
+- **Weather widget** (4×1) — current conditions, today's high and low and a condition icon from Open-Meteo using the device location.
 - **Settings** — open DroidRice from the app drawer. All integration setup lives in the app.
 
 ## Setup
@@ -34,7 +36,13 @@ Built for stock launchers that expose Home-page scroll offsets; tested on HyperO
 7. For the media heart, connect either:
    - **Last.fm** — enter your own Last.fm API key and shared secret in DroidRice → Last.fm.
    - **Spotify** — create a Spotify developer app that lists `http://127.0.0.1:5173/callback` as a redirect URI, then enter its client ID in DroidRice → Spotify. The app listens on `127.0.0.1` only while you log in. No client secret is used.
-8. Optional: grant `WRITE_SECURE_SETTINGS` over ADB if your launcher resets Home-page scrolling on reboot. DroidRice only restores the launcher's `pref_key_wallpaper_screen_scrolled_span` value after unlock:
+8. For the inbox widget, open DroidRice → Manage mail:
+   - **Gmail** — enable the Gmail API in a Google Cloud project, create an OAuth client of type **Desktop app**, then enter its client ID and client secret. The OAuth consent screen must be in **Testing** with your Google account as a test user (refresh tokens expire after 7 days) or use a **Personal** mode app (single account, no expiry). Loopback redirect `http://127.0.0.1:<port>` is used, no redirect URI to register.
+   - **Outlook** — create an Entra app registration, add the **Mobile and desktop applications** platform with redirect URI `http://localhost`, add delegated `Mail.Read`, then enter the application (client) ID. Only `importance eq 'high'` inbox mail is shown.
+   - Optionally set the forwarded address so forwarded mail is tagged separately.
+9. For the weather widget, open DroidRice → Manage weather and allow location. Background updates reuse the last location captured on that screen unless background location is also allowed.
+10. Add the widgets from the launcher: long-press Home → Widgets → DroidRice.
+11. Optional: grant `WRITE_SECURE_SETTINGS` over ADB if your launcher resets Home-page scrolling on reboot. DroidRice only restores the launcher's `pref_key_wallpaper_screen_scrolled_span` value after unlock:
 
 ```sh
 adb shell pm grant local.mocha.offset android.permission.WRITE_SECURE_SETTINGS
@@ -57,7 +65,7 @@ export JAVA_HOME="/path/to/jdk-21"
 sh automation/offset/build.sh
 ```
 
-The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.8`).
+The output APK is written to `output/DroidRice-<version>.apk` (currently `0.15.9`).
 
 ### Signing
 
@@ -89,7 +97,7 @@ If `reference/app-pages.jpg` exists locally, the build bundles it as the default
 Prebuilt signed APKs are published on the [Releases](https://github.com/linusc9516/droidrice/releases) page. Release APKs are built from the public source without `reference/app-pages.jpg`, so app pages use the dark Crust fallback unless you build locally with your own image.
 
 ```sh
-adb install -r output/DroidRice-0.15.8.apk
+adb install -r output/DroidRice-0.15.9.apk
 ```
 
 Verify the installed version and checksum:
@@ -111,7 +119,7 @@ DroidRice declares a notification-listener service so the media card can read th
 There is no “Install anyway” button for this warning. Install with ADB instead, which is not subject to the browser-sideloading check:
 
 ```sh
-adb install -r DroidRice-0.15.8.apk
+adb install -r DroidRice-0.15.9.apk
 ```
 
 Alternatively, temporarily turn off **Play Store → profile → Play Protect → gear → Scan apps with Play Protect**, install the APK, then turn scanning back on. The block is permission-based; re-signing the APK does not avoid it while the notification listener is declared.
@@ -122,14 +130,16 @@ Alternatively, temporarily turn off **Play Store → profile → Play Protect �
 - `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE` (API 32 and below) — lists gallery albums and reads images in the selected album.
 - Notification access (`NowPlaying`) — reads active media-session metadata and controls. Notification content is filtered out.
 - `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` — optional audio visualizer; no audio is recorded or stored.
-- `INTERNET` — Last.fm and Spotify API requests only. No telemetry or analytics.
+- `INTERNET` — Last.fm, Spotify, Gmail, Microsoft Graph and Open-Meteo API requests only. No telemetry or analytics.
+- Location (optional) — used only to request current weather from Open-Meteo. No location history is stored.
 - `WRITE_SECURE_SETTINGS` — optional; used only to restore the launcher's Home-page scroll setting after unlock.
 - Calendar, Focus and wallpaper/gallery selections stay on-device. Chosen images are referenced through persisted Android URI permissions; the app does not copy them into its storage.
-- Last.fm and Spotify credentials are entered in the app and encrypted with AndroidKeyStore-backed AES-GCM preferences. No API keys, tokens, signing keys or personal data belong in this repository.
+- Last.fm, Spotify, Gmail and Outlook credentials are entered in the app and encrypted with AndroidKeyStore-backed AES-GCM preferences. No API keys, tokens, signing keys or personal data belong in this repository.
 - `android:allowBackup="false"` keeps app preferences out of Android cloud backup.
 
 ## Updates
 
+- **0.15.9** — Added DroidRice Inbox and Weather home-screen widgets. Inbox reads Gmail (read-only) and high-importance Outlook mail through OAuth PKCE, tags forwarded mail by address, shows six rows and toggles between Gmail and Outlook from the top right. Weather uses Open-Meteo with the device location. Widget refreshes run through JobScheduler and keep the previous cache on transient failures.
 - **0.15.8** — Status bar band in Catppuccin Mocha mauve behind the Home dashboard's status bar, readable with the dark icons HyperOS shows on a dark wallpaper. App-opening taps (player, calendar, Obsidian) now need a double tap so taps on the Recents screen cannot launch apps.
 - **0.15.7** — Fixed dark status bar icons on dark wallpapers by reporting dark `WallpaperColors` from the live wallpaper, with a dark thumbnail. If the launcher has cached the old icon colour, restart the launcher or reboot once after updating.
 - **0.15.6** — Fixed the Android 15 / HyperOS 3 live-wallpaper preview crash on fresh installs without calendar permission. Preview and `Set wallpaper` now work on the POCO F5.
